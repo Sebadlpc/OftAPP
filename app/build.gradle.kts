@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kover)
 }
 
 val localProperties = Properties().apply {
@@ -78,6 +79,35 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
+kover {
+    reports {
+        filters {
+            includes {
+                packages(
+                    "com.example.oftapp.ui.viewmodel",
+                    "com.example.oftapp.data.repository"
+                )
+            }
+            excludes {
+                packages(
+                    "com.example.oftapp.ui.screens",
+                    "com.example.oftapp.ui.theme",
+                    "com.example.oftapp.ui.components",
+                    "com.example.oftapp.navigation"
+                )
+                classes(
+                    "*.BuildConfig",
+                    "*_Impl",
+                    "*_Impl$*",
+                    "*Dao_Impl*",
+                    "*AppDatabase_Impl*",
+                    "*ComposableSingletons*"
+                )
+            }
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -112,7 +142,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
